@@ -51,7 +51,20 @@ jobs:
         run: npm ci
 
       - name: Build APK
-        run: npm run android:apk
+        shell: bash
+        run: |
+          set +e
+          npm run android:apk > "$RUNNER_TEMP/android-build.log" 2>&1
+          status=$?
+          cat "$RUNNER_TEMP/android-build.log"
+          if [[ $status -ne 0 ]]; then
+            tail -n 12 "$RUNNER_TEMP/android-build.log" | tr '\n' ' ' > "$RUNNER_TEMP/android-build-tail.txt"
+            message="$(cat "$RUNNER_TEMP/android-build-tail.txt")"
+            message="${message//'%'/'%25'}"
+            message="${message//$'\r'/'%0D'}"
+            echo "::error title=APK build diagnostics::${message}"
+            exit "$status"
+          fi
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
