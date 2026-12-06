@@ -16,7 +16,7 @@ The reader does not modify the source PDF. OCR is best-effort: very faint scans,
 
 ## Build an installable Android APK
 
-You need Node.js 22+, Android Studio with Android SDK 35, and JDK 17. From the repository root:
+You need Node.js 22+, Android Studio with Android SDK 35, and JDK 21. From the repository root:
 
 ```sh
 npm ci
