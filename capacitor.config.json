@@ -1,0 +1,8 @@
+{
+  "appId": "com.liquidpdf.reader",
+  "appName": "Liquid PDF",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

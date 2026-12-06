@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [arena/1c52246b-liquid-pdf]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build installable debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [[ -z "$SDKMANAGER" && -n "$ANDROID_HOME" ]]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit 2>/dev/null || true)"
+          fi
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android SDK command-line tools were not found on the runner." >&2
+            exit 1
+          fi
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build APK
+        shell: bash
+        run: |
+          set +e
+          npm run android:apk > "$RUNNER_TEMP/android-build.log" 2>&1
+          status=$?
+          cat "$RUNNER_TEMP/android-build.log"
+          if [[ $status -ne 0 ]]; then
+            tail -n 12 "$RUNNER_TEMP/android-build.log" | tr '\n' ' ' > "$RUNNER_TEMP/android-build-tail.txt"
+            message="$(cat "$RUNNER_TEMP/android-build-tail.txt")"
+            message="${message//'%'/'%25'}"
+            message="${message//$'\r'/'%0D'}"
+            echo "::error title=APK build diagnostics::${message}"
+            exit "$status"
+          fi
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquid-pdf-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

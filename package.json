@@ -1,0 +1,42 @@
+{
+  "name": "liquid-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An offline-first Android PDF reader with on-device OCR and reflow.",
+  "scripts": {
+    "dev": "node scripts/copy-ocr-assets.mjs && vite --host 0.0.0.0",
+    "build": "node scripts/copy-ocr-assets.mjs && vite build && node scripts/generate-service-worker.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "sample:generate": "node scripts/create-demo-pdf.mjs",
+    "icons:generate": "node scripts/create-app-icons.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3",
+    "@tesseract.js-data/ben": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/hin": "^1.0.0",
+    "idb": "^8.0.0",
+    "lucide-react": "^0.468.0",
+    "pdfjs-dist": "4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.35.6",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.1.3"
+  }
+}
